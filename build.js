@@ -1,0 +1,10 @@
+const fs = require('fs'), path = require('path');
+const SRC = path.join(__dirname, 'src');
+const files = fs.readdirSync(SRC).filter(f => f.endsWith('.js')).sort();
+let js = files.map(f => `\n/* ==== ${f} ==== */\n` + fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
+const tpl = fs.readFileSync(path.join(SRC, 'index.tpl.html'), 'utf8');
+const out = tpl.replace('/*__GAME_JS__*/', () => js);
+const dest = process.argv[2] || path.join(__dirname, 'dist', 'index.html');
+fs.mkdirSync(path.dirname(dest), { recursive: true });
+fs.writeFileSync(dest, out);
+console.log('built', dest, (out.length / 1024).toFixed(1) + ' KB', 'from', files.join(', '));
